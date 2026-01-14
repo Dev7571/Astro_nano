@@ -1,0 +1,45 @@
+
+
+YAML
+name: Build and Deploy Astro Nano to Hostinger
+
+on:
+  push:
+    branches:
+      - main  # या आपकी मुख्य ब्रांच का नाम
+
+jobs:
+  build_and_deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1. कोड चेकआउट करें
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      # 2. Node.js सेटअप करें
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+
+      # 3. डिपेंडेंसी इनस्टॉल करें
+      - name: Install dependencies
+        run: npm install
+
+      # 4. प्रोजेक्ट बिल्ड करें
+      - name: Build Project
+        run: npm run build
+
+      # 5. FTP के जरिए Hostinger पर अपलोड करें
+      - name: 🚀 Deploy to Hostinger
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          # Astro आमतौर पर 'dist' फोल्डर में बिल्ड फाइल देता है
+          local-dir: ./dist/ 
+          # Hostinger पर आपका फोल्डर (अक्सर public_html)
+          server-dir: ./public_htm/
